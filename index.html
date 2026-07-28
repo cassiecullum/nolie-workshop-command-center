@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0A0A0B" />
+  <title>NoLie Workshop Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="toastHost" class="toast-host"></div>
+
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-glow auth-glow--one"></div>
+    <div class="auth-glow auth-glow--two"></div>
+    <div class="auth-shell">
+      <div class="auth-brand">no<span>LIE</span></div>
+      <div class="auth-kicker">AI + Operational Intelligence</div>
+      <h1>Workshop Command Center</h1>
+      <p>One live environment for reviewing the ecosystem, prioritizing opportunities, validating MVPs, and committing to the roadmap.</p>
+      <div class="auth-panel">
+        <label>Email<input id="authEmail" type="email" autocomplete="email" placeholder="you@company.com"></label>
+        <label>Password<input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••"></label>
+        <button id="signInBtn" class="button button--primary button--full">Enter Command Center</button>
+        <div id="authError" class="auth-error"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell is-hidden">
+    <aside class="sidebar">
+      <div class="sidebar__top">
+        <div class="logo">no<span>LIE</span></div>
+        <div class="workspace-label">Workshop Command Center</div>
+      </div>
+
+      <nav id="primaryNav" class="nav"></nav>
+
+      <div class="sidebar__meta">
+        <div class="meta-card">
+          <span class="meta-card__label">Workshop owner</span>
+          <strong id="sidebarOwner">Cassie Cullum</strong>
+          <span class="meta-card__label">Facilitator</span>
+          <strong id="sidebarFacilitator">Livia Vera</strong>
+          <span class="meta-card__label">Next session</span>
+          <strong id="sidebarNextSession">August 4, 2026</strong>
+        </div>
+        <button id="signOutBtn" class="button button--ghost button--full">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">AI & Operational Intelligence</div>
+          <h1 id="pageTitle">Workshop Overview</h1>
+          <p id="pageSubtitle">Review the ecosystem, validate MVPs, and establish the roadmap.</p>
+        </div>
+        <div class="topbar__actions">
+          <div id="saveState" class="save-state"><span class="save-dot"></span><span>Connecting</span></div>
+          <button id="workshopModeBtn" class="button button--dark">Present Workshop</button>
+          <button id="dataBtn" class="button button--primary">Export / Import</button>
+        </div>
+      </header>
+
+      <section id="page-overview" class="page is-active">
+        <div class="progress-card card">
+          <div class="card__header">
+            <div>
+              <span class="section-kicker">Live session</span>
+              <h2>Workshop Progress</h2>
+            </div>
+            <span class="date-pill" id="workshopDatePill">July 28, 2026</span>
+          </div>
+          <div id="progressRail" class="progress-rail"></div>
+        </div>
+
+        <div id="metricsGrid" class="metrics-grid"></div>
+
+        <div class="overview-grid">
+          <article class="card card--wide">
+            <div class="card__header">
+              <div>
+                <span class="section-kicker">Current ecosystem</span>
+                <h2>Tech Stack Ecosystem</h2>
+              </div>
+              <button class="text-button" data-nav-target="tech">View ecosystem →</button>
+            </div>
+            <div class="legend-row">
+              <span><i class="legend-dot legend-dot--solid"></i>Established</span>
+              <span><i class="legend-dot legend-dot--outline"></i>Identified for growth</span>
+            </div>
+            <div id="techOverview" class="tech-grid tech-grid--compact"></div>
+          </article>
+
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <span class="section-kicker">Prioritization</span>
+                <h2>Impact vs. Effort</h2>
+              </div>
+              <button class="text-button" data-nav-target="matrix">Open matrix →</button>
+            </div>
+            <div class="matrix-shell matrix-shell--compact">
+              <div id="matrixOverview" class="matrix-grid"></div>
+              <div class="parking-lot">
+                <span class="parking-lot__title">Parking Lot</span>
+                <div id="parkingOverview" class="drop-zone" data-quadrant="parking"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="overview-bottom-grid">
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <span class="section-kicker">Proof of value</span>
+                <h2>MVP Gallery</h2>
+              </div>
+              <button class="text-button" data-nav-target="mvps">View all →</button>
+            </div>
+            <div id="mvpOverview" class="mvp-grid mvp-grid--compact"></div>
+          </article>
+
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <span class="section-kicker">What is next</span>
+                <h2>AI Agent Roadmap</h2>
+              </div>
+              <button class="text-button" data-nav-target="roadmap">Open roadmap →</button>
+            </div>
+            <div id="roadmapOverview" class="roadmap-list"></div>
+          </article>
+
+          <article class="card">
+            <div class="card__header">
+              <div>
+                <span class="section-kicker">Immediate commitments</span>
+                <h2>August Priorities</h2>
+              </div>
+              <button class="text-button" data-nav-target="priorities">Open plan →</button>
+            </div>
+            <div id="priorityOverview" class="priority-list"></div>
+          </article>
+        </div>
+
+        <div class="takeaway-banner">
+          <span class="takeaway-banner__icon">◎</span>
+          <div><strong>Workshop takeaway</strong><span>Dashboards and agents evolve continuously through leadership feedback and real-world impact.</span></div>
+        </div>
+      </section>
+
+      <section id="page-tech" class="page">
+        <div class="section-toolbar">
+          <div>
+            <span class="section-kicker">Editable ecosystem</span>
+            <h2>Tech Stack + AI Agents</h2>
+            <p>Drag tools across categories, add new capabilities, and mark future-state opportunities.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button id="addCategoryBtn" class="button button--ghost">Add category</button>
+            <button id="addTechBtn" class="button button--primary">Add item</button>
+          </div>
+        </div>
+        <article class="card card--workspace">
+          <div class="legend-row legend-row--top">
+            <span><i class="legend-dot legend-dot--solid"></i>Established</span>
+            <span><i class="legend-dot legend-dot--outline"></i>Identified for growth</span>
+            <span class="workspace-hint">Drag cards between columns. Double-click to edit.</span>
+          </div>
+          <div id="techFull" class="tech-grid tech-grid--workspace"></div>
+        </article>
+      </section>
+
+      <section id="page-matrix" class="page">
+        <div class="section-toolbar">
+          <div>
+            <span class="section-kicker">Prioritization</span>
+            <h2>Impact vs. Effort Matrix</h2>
+            <p>Move initiatives live as leadership discusses impact, feasibility, and sequencing.</p>
+          </div>
+          <button id="addMatrixBtn" class="button button--primary">Add initiative</button>
+        </div>
+        <article class="card card--workspace">
+          <div class="matrix-axis-label matrix-axis-label--y">Higher impact</div>
+          <div class="matrix-axis-label matrix-axis-label--x">Lower effort → Higher effort</div>
+          <div class="matrix-shell matrix-shell--large">
+            <div id="matrixFull" class="matrix-grid"></div>
+            <div class="parking-lot parking-lot--large">
+              <span class="parking-lot__title">Parking Lot / TBD</span>
+              <div id="parkingFull" class="drop-zone" data-quadrant="parking"></div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="page-mvps" class="page">
+        <div class="section-toolbar">
+          <div>
+            <span class="section-kicker">Proof of value</span>
+            <h2>MVP Gallery</h2>
+            <p>Bring the work to life with embedded previews and direct links to live tools.</p>
+          </div>
+          <button id="addMvpBtn" class="button button--primary">Add MVP</button>
+        </div>
+        <div id="mvpFull" class="mvp-grid mvp-grid--full"></div>
+      </section>
+
+      <section id="page-roadmap" class="page">
+        <div class="section-toolbar">
+          <div>
+            <span class="section-kicker">AI + agents</span>
+            <h2>AI Agent Roadmap</h2>
+            <p>Track every agent from concept through MVP, expansion, and operational use.</p>
+          </div>
+          <button id="addAgentBtn" class="button button--primary">Add agent</button>
+        </div>
+        <article class="card card--workspace">
+          <div class="roadmap-table-wrap">
+            <table class="roadmap-table">
+              <thead><tr><th>Agent</th><th>Status</th><th>Owner</th><th>Target</th><th>Notes</th><th></th></tr></thead>
+              <tbody id="roadmapTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="page-aileen" class="page">
+        <div class="section-toolbar">
+          <div>
+            <span class="section-kicker">Strategic bet</span>
+            <h2>Project Aileen</h2>
+            <p>A focused initiative designed to test a differentiated growth opportunity.</p>
+          </div>
+          <button id="editAileenBtn" class="button button--primary">Edit initiative</button>
+        </div>
+        <div id="aileenView" class="aileen-grid"></div>
+      </section>
+
+      <section id="page-priorities" class="page">
+        <div class="section-toolbar">
+          <div>
+            <span class="section-kicker">Action plan</span>
+            <h2>August Priorities</h2>
+            <p>Translate workshop decisions into accountable, time-bound action.</p>
+          </div>
+          <button id="addPriorityBtn" class="button button--primary">Add priority</button>
+        </div>
+        <div id="priorityFull" class="priority-board"></div>
+      </section>
+
+      <section id="page-decisions" class="page">
+        <div class="section-toolbar">
+          <div>
+            <span class="section-kicker">Workshop record</span>
+            <h2>Decisions + Commitments</h2>
+            <p>Capture the final calls, accountable owners, and dates while everyone is aligned.</p>
+          </div>
+          <button id="addDecisionBtn" class="button button--primary">Add decision</button>
+        </div>
+        <div id="decisionFull" class="decision-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <section id="workshopMode" class="workshop-mode is-hidden">
+    <header class="workshop-mode__header">
+      <div>
+        <div class="logo">no<span>LIE</span></div>
+        <span id="workshopModeStageLabel">Current State</span>
+      </div>
+      <div class="workshop-mode__actions">
+        <button id="workshopPrevBtn" class="button button--ghost">← Previous</button>
+        <button id="workshopNextBtn" class="button button--primary">Next →</button>
+        <button id="closeWorkshopModeBtn" class="icon-button">×</button>
+      </div>
+    </header>
+    <div id="workshopModeContent" class="workshop-mode__content"></div>
+  </section>
+
+  <dialog id="editorDialog" class="dialog">
+    <form method="dialog" class="dialog__panel" onsubmit="return false;">
+      <header class="dialog__header">
+        <div><span class="section-kicker">Edit content</span><h3 id="dialogTitle">Add Item</h3></div>
+        <button id="dialogCloseBtn" class="icon-button" type="button">×</button>
+      </header>
+      <div id="dialogBody" class="dialog__body"></div>
+      <footer class="dialog__footer">
+        <button id="dialogCancelBtn" class="button button--ghost" type="button">Cancel</button>
+        <button id="dialogSaveBtn" class="button button--primary" type="button">Save changes</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="dataDialog" class="dialog">
+    <form method="dialog" class="dialog__panel dialog__panel--wide" onsubmit="return false;">
+      <header class="dialog__header">
+        <div><span class="section-kicker">Data controls</span><h3>Export / Import</h3></div>
+        <button id="dataCloseBtn" class="icon-button" type="button">×</button>
+      </header>
+      <div class="dialog__body">
+        <p class="dialog-copy">Copy this JSON as a complete backup, or paste a backup here to restore the workshop.</p>
+        <textarea id="dataTextarea" class="data-textarea"></textarea>
+      </div>
+      <footer class="dialog__footer">
+        <button id="downloadJsonBtn" class="button button--ghost" type="button">Download backup</button>
+        <button id="importJsonBtn" class="button button--primary" type="button">Import + save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
